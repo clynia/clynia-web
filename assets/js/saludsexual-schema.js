@@ -93,7 +93,7 @@ window.CLYNIA_FORM = {
     // parcial (ya viaja en su payload) y para que 'Upsert Paciente' lo escriba en Pacientes > Teléfono.
     // OBLIGATORIO, igual que en peso: si la consulta medica se regala, poder localizar al paciente es
     // parte del trato. El motor exige 9 digitos, que es lo que tiene un numero español.
-    { id: "telefono1", section: "Sobre ti", type: "tel", key: "telefono", q: "¿Y tu teléfono?", help: "Es la vía rápida si el médico necesita aclarar algo antes de valorar tu caso. Lo usa solo el médico que la revise.", errMsg: "Necesitamos un teléfono donde poder localizarte: escríbelo con sus nueve dígitos." },
+    { id: "telefono1", section: "Sobre ti", type: "tel", key: "telefono", q: "¿Y tu teléfono?", help: "Es la vía rápida si el médico necesita aclarar algo antes de valorar tu caso. Solo lo usan el médico y el equipo de Clynia, para ayudarte con tu consulta.", errMsg: "Necesitamos un teléfono donde poder localizarte: escríbelo con sus nueve dígitos." },
     { id: "consent", section: "Sobre ti", type: "consent", key: "consent", q: "Antes de seguir: tus datos, protegidos", help: "Con tu permiso guardamos tu solicitud para que un médico colegiado pueda valorarla. Todo es confidencial.", cta: "Acepto y continúo", items: [
       { key: "acepta_privacidad", required: true, label: 'He leído y acepto la <a href="privacidad" target="_blank">Política de Privacidad</a> de Clynia.' },
       { key: "acepta_datos_salud", required: true, label: "Doy mi consentimiento explícito al tratamiento de mis datos de salud con fines asistenciales." },

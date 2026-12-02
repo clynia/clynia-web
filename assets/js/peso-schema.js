@@ -130,7 +130,7 @@ window.CLYNIA_FORM = {
     // OBLIGATORIO desde el 27 jul 2026 (decisión de Alfonso): nació opcional para no tocar el 64%
     // de conversión de la parte 1, pero si la consulta médica se regala, poder localizar al paciente
     // es parte del trato. El motor exige 9 dígitos, que es lo que tiene un número español.
-    { id: "telefono1", section: "Sobre ti", type: "tel", key: "telefono", q: "¿Y tu teléfono?", help: "Es la vía rápida si el médico necesita aclarar algo antes de valorar tu caso. Lo usa solo el médico que la revise.", errMsg: "Necesitamos un teléfono donde poder localizarte: escríbelo con sus nueve dígitos." },
+    { id: "telefono1", section: "Sobre ti", type: "tel", key: "telefono", q: "¿Y tu teléfono?", help: "Es la vía rápida si el médico necesita aclarar algo antes de valorar tu caso. Solo lo usan el médico y el equipo de Clynia, para ayudarte con tu consulta.", errMsg: "Necesitamos un teléfono donde poder localizarte: escríbelo con sus nueve dígitos." },
     { id: "consent", section: "Sobre ti", type: "consent", key: "consent", q: "Antes de seguir: tus datos, protegidos", help: "Con tu permiso guardamos tu solicitud para que un médico colegiado pueda valorarla, y podrás retomarla cuando quieras.", cta: "Acepto y continúo", items: [
       { key: "acepta_privacidad", required: true, label: 'He leído y acepto la <a href="privacidad" target="_blank">Política de Privacidad</a> de Clynia.' },
       { key: "acepta_datos_salud", required: true, label: "Doy mi consentimiento explícito al tratamiento de mis datos de salud con fines asistenciales." },
