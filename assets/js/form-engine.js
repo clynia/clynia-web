@@ -1048,7 +1048,13 @@
   // con el caso de la parte 1 (por intakeId), recalcula el cribado, asigna médico y genera
   // el informe PreMed. Si falla, las respuestas siguen en este dispositivo y se puede
   // reintentar (también desde el enlace del email). ──
-  function finishP2() {
+  // REGLA (Alfonso, 11 dic 2026): un archivo nunca puede costar una venta. Si el envío CON adjunto
+  // falla (subida lenta en el móvil, corte de red, el servidor lo rechaza), se reenvía solo, una vez,
+  // SIN el archivo y con adjuntoFallido=true: la parte 2 entra, se asigna médico y el médico ve
+  // escrito que falta el archivo. La paciente lo manda luego desde su portal (Escribir a tu médico).
+  // El reenvío es seguro aunque el primer envío llegara: n8n (Intake Peso, Parte 2) no reasigna
+  // médico ni rehace el PreMed si la parte 2 ya estaba activada ('yaActivado').
+  function finishP2(sinArchivo) {
     vars = F.computeVars ? F.computeVars(answers) : {};
     root.innerHTML = '<div class="cq__center"><div class="cq__loading"><span class="cq__spin"></span> Enviando tu cuestionario de forma segura...</div></div>';
     var payload = { intakeId: answers._intakeId, answers: {}, triage: vars, submittedAt: new Date().toISOString() };
@@ -1060,11 +1066,23 @@
       var b = document.getElementById("cqRetryP2"); if (b) b.onclick = function () { finishP2(); };
     }
     collectFiles(function (files) {
-      if (files) payload.files = files;
-      // Con adjunto (la analítica puede rondar los 3,5 MB) se da más margen antes de enseñar
-      // el reintento: en una conexión móvil lenta la subida legítima puede pasar de 15 s.
-      var t = setTimeout(fail, files ? 30000 : 15000);
-      fetch(F.part2Webhook, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
+      var conArchivo = !!files && !sinArchivo;
+      if (conArchivo) payload.files = files;
+      if (sinArchivo && files) {
+        payload.adjuntoFallido = true;
+        Object.keys(files).forEach(function (k) { payload.answers[k] = "No se pudo subir el archivo. El paciente puede enviarlo a su médico desde el portal."; });
+      }
+      var ctrl = null;
+      try { ctrl = new AbortController(); } catch (e) {}
+      // Con adjunto se corta el envío a los 30 s (por encima, en un móvil lento, es mejor mandar sin él
+      // que tener a la paciente mirando una rueda) y se reintenta sin el archivo. Sin adjunto, 15 s.
+      function falloEnvio() {
+        if (done) return;
+        if (conArchivo) { done = true; try { if (ctrl) ctrl.abort(); } catch (e) {} finishP2(true); return; }
+        fail();
+      }
+      var t = setTimeout(falloEnvio, conArchivo ? 30000 : 15000);
+      fetch(F.part2Webhook, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), signal: ctrl ? ctrl.signal : undefined })
         .then(function (r) { return r.json().catch(function () { return {}; }); })
         .then(function (d) {
           clearTimeout(t);
@@ -1075,10 +1093,22 @@
             ga("p2_complete", { product: F.product });
             clearStore();
             go(byId("ending_p2_ok"), false);
-          } else { fail(); }
+            if (sinArchivo && files) avisoArchivoPendiente();
+          } else { falloEnvio(); }
         })
-        .catch(function () { clearTimeout(t); fail(); });
+        .catch(function () { clearTimeout(t); falloEnvio(); });
     });
+  }
+  // Aviso en la pantalla final cuando la parte 2 entró sin el archivo: tranquiliza y dice dónde subirlo.
+  function avisoArchivoPendiente() {
+    var c = root.querySelector(".cq__center");
+    if (!c) return;
+    var p = document.createElement("p");
+    p.className = "cq__aviso-archivo";
+    p.style.cssText = "background:#fff;border:1px solid #e3ddd0;border-radius:12px;padding:12px 14px;font-size:.95rem;text-align:justify;hyphens:auto";
+    p.textContent = "Tu cuestionario ya está con tu médico, pero tu archivo no se ha podido subir. No te preocupes: en cuanto tu médico tome tu caso, podrás enviárselo desde tu portal, en el apartado Escribir a tu médico.";
+    var ref = c.querySelector("p");
+    if (ref && ref.nextSibling) c.insertBefore(p, ref.nextSibling); else c.appendChild(p);
   }
 
   document.body.classList.add("cq-body");
