@@ -3,8 +3,8 @@
 AddDefaultCharset UTF-8
 
 # Versiones .md de cada pagina para asistentes de IA (16 dic 2026). Las genera
-# _tools/generar-md.py a partir del HTML; se sirven como Markdown en UTF-8.
-AddType "text/markdown; charset=utf-8" .md
+# _tools/generar-md.py a partir del HTML; se sirven como Markdown (AddDefaultCharset pone el UTF-8).
+AddType text/markdown .md
 
 # Clynia: URLs limpias (sin .html) y canónicas
 # Hostinger usa LiteSpeed (compatible con .htaccess de Apache)
@@ -94,7 +94,7 @@ RewriteRule ^(.+)\.md$ - [E=MD_CANON:https://clynia.es/$1]
   </FilesMatch>
   <FilesMatch "\.md$">
     Header always set Cache-Control "no-cache"
-    Header always set Link "<%{MD_CANON}e>; rel=\"canonical\"" env=MD_CANON
+    Header always set Link "<%{MD_CANON}e>; rel=canonical" env=MD_CANON
   </FilesMatch>
   <FilesMatch "\.(js|css)$">
     Header always set Cache-Control "public, max-age=2592000"
