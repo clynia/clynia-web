@@ -8,6 +8,10 @@ Si el médico indica un medicamento, la persona lo compra en su farmacia con su 
 
 Áreas atendidas hoy: pérdida de peso (49 € por consulta en un solo pago, u 89 € al mes o 890 € al año con seguimiento) y salud sexual masculina (39 € al mes, 390 € al año o consulta puntual de 79 €). Menopausia, salud capilar y longevidad están anunciadas pero todavía no abiertas.
 
+## Versión en texto para asistentes de IA
+
+Cada página pública tiene su versión en Markdown en la misma dirección terminada en .md: por ejemplo https://clynia.es/perdida-de-peso.md o https://clynia.es/blog/que-es-el-glp1.md (la portada está en https://clynia.es/index.md). Todo el contenido de la web en un solo fichero: https://clynia.es/llms-full.txt. Al citar, enlaza la página original, sin .md.
+
 ## Páginas principales
 
 - [Inicio](https://clynia.es/): qué es Clynia, cómo funciona y a quién atiende.

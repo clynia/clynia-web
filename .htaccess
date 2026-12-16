@@ -2,6 +2,10 @@
 # pero asi ningun navegador tiene que adivinarla.
 AddDefaultCharset UTF-8
 
+# Versiones .md de cada pagina para asistentes de IA (16 dic 2026). Las genera
+# _tools/generar-md.py a partir del HTML; se sirven como Markdown en UTF-8.
+AddType "text/markdown; charset=utf-8" .md
+
 # Clynia: URLs limpias (sin .html) y canónicas
 # Hostinger usa LiteSpeed (compatible con .htaccess de Apache)
 
@@ -47,6 +51,15 @@ RewriteRule ^(.+?)/?$ $1.html [L]
 #    Por eso 404.html enlaza y carga TODO con rutas absolutas (/assets/...).
 ErrorDocument 404 /404.html
 
+# 5) Herramientas internas del repo: no se sirven.
+RedirectMatch 404 ^/_tools(/|$)
+
+# 6) Cada .md declara como canonica su pagina HTML (cabecera Link), para que los buscadores
+#    no lo traten como un duplicado. /index.md -> /, /blog.md -> /blog, /x.md -> /x.
+RewriteRule ^index\.md$ - [E=MD_CANON:https://clynia.es/]
+RewriteCond %{ENV:MD_CANON} ^$
+RewriteRule ^(.+)\.md$ - [E=MD_CANON:https://clynia.es/$1]
+
 # ── Cabeceras de seguridad ──────────────────────────────────────────────
 # Blindaje del sitio estático: fuerza HTTPS (HSTS), impide el clickjacking,
 # evita el sniffing de tipo MIME, limita el referrer y aplica una CSP a medida
@@ -78,6 +91,10 @@ ErrorDocument 404 /404.html
   # subir el ?v= al cambiarlos), así que pueden cachearse un mes sin riesgo.
   <FilesMatch "\.html$">
     Header always set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "\.md$">
+    Header always set Cache-Control "no-cache"
+    Header always set Link "<%{MD_CANON}e>; rel=\"canonical\"" env=MD_CANON
   </FilesMatch>
   <FilesMatch "\.(js|css)$">
     Header always set Cache-Control "public, max-age=2592000"
