@@ -44,6 +44,9 @@ window.CLYNIA_FORM = {
   // el `crear-checkout` de peso.
   checkoutEndpoint: "https://n8n-ixwg.srv1722506.hstgr.cloud/webhook/crear-checkout-sexual",
   payStartId: "plans",
+  // Contador ANONIMO del embudo de pago (ver payFunnel en form-engine.js): sin caso ni datos personales.
+  payFunnelWebhook: "https://n8n-ixwg.srv1722506.hstgr.cloud/webhook/pago-embudo",
+  payFunnelProduct: "salud-sexual",
   // TRES OPCIONES tras el apto. Precios verificados en Stripe LIVE el 27 jul:
   //   sub_mensual      39 €/mes   price_1TxpinRqcE5hSPKXJm4EAs4U   prod_UwVqEfp3fakjLi
   //   sub_anual       390 €/año   price_1TxqXKRqcE5hSPKXDbahsnfY   prod_UwVqEfp3fakjLi

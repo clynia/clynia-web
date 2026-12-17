@@ -192,6 +192,11 @@ textarea.cq__input{min-height:120px;resize:vertical}
   background:linear-gradient(to top,var(--bg) 62%,rgba(246,244,239,.94) 84%,rgba(246,244,239,0));
   padding:14px 20px calc(16px + env(safe-area-inset-bottom))}
 .cq__foot .in{max-width:var(--maxw);margin:0 auto}
+/* Aviso de cookies abierto: cookies.js publica su alto en --ck-h (0 cuando no esta). El pie sube por
+   encima del aviso y la pagina gana ese mismo hueco abajo, para que ni el boton ni el final del
+   contenido queden debajo. Hasta el 17 dic 2026 el aviso cubria entero "Continuar al pago" en movil. */
+#cq{padding-bottom:var(--ck-h,0px)}
+.cq__foot{bottom:var(--ck-h,0px)}
 .cq__next{width:100%;font:inherit;font-weight:600;font-size:17px;padding:16px;border:0;border-radius:14px;
   background:var(--green);color:#fff;cursor:pointer;transition:background .15s,opacity .15s}
 .cq__next:hover{background:var(--green-d)}

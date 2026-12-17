@@ -127,6 +127,34 @@
       return (c === "all" && ts > 0 && (Date.now() - ts) < 15552000000) ? "accept" : "reject";
     } catch (e) { return "reject"; }
   }
+  // -- Contador ANONIMO del embudo de pago (17 dic 2026). Cuenta cuantas veces se abre la pagina de
+  // planes desde el enlace del correo (pago_abierto) y cuantas se pulsa "Continuar al pago"
+  // (pago_pulsado). Nace de la campaña "A un mensaje": 29 aptas no pagaron y no habia forma de saber
+  // si llegaban a esta pagina. NO viaja el caso, ni el email, ni nada leido del dispositivo: solo el
+  // evento y el producto. Es a proposito. Sellar la apertura POR CASO seria seguimiento con
+  // identificador (CEPD, Directrices 2/2023, enlaces de seguimiento) y exigiria consentimiento; un
+  // recuento anonimo no. No añadir aqui identificadores sin pasar antes /clynia-compliance.
+  // Una vez por evento y carga; no cuenta navegadores automatizados ni pestañas que no se ven.
+  var payFunnelSent = {};
+  function payFunnel(ev) {
+    if (!F.payFunnelWebhook || !F.payFunnelProduct || payFunnelSent[ev]) return;
+    try { if (navigator.webdriver) return; } catch (e) {}
+    if (document.visibilityState && document.visibilityState !== "visible") {
+      if (!payFunnelSent["_w" + ev]) {
+        payFunnelSent["_w" + ev] = true;
+        document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") payFunnel(ev); });
+      }
+      return;
+    }
+    payFunnelSent[ev] = true;
+    try {
+      var o = { ev: ev, product: F.payFunnelProduct };
+      if (/[?&]pftest=1(&|$)/.test(window.location.search)) o.test = true; // marca las filas de prueba para poder borrarlas
+      var body = JSON.stringify(o), sent = false;
+      if (navigator.sendBeacon) { try { sent = navigator.sendBeacon(F.payFunnelWebhook, new Blob([body], { type: "text/plain;charset=UTF-8" })); } catch (e) {} }
+      if (!sent) { try { fetch(F.payFunnelWebhook, { method: "POST", headers: { "Content-Type": "text/plain" }, body: body, keepalive: true, mode: "no-cors" }); } catch (e) {} }
+    } catch (e) {}
+  }
   // Identificadores de Meta (_fbp, _fbc): solo se leen y se mandan con "accept".
   function metaIds(o) {
     try {
@@ -336,7 +364,7 @@
     // Parte 2: siempre arranca en su primer paso (nunca en los de la parte 1 ni en planes).
     if (P2) { history = []; arrancarP2(); return; }
     // Modo pago (apto desde el email): arranca directo en el paso de planes, sin repetir la parte 1.
-    if (PAY) { history = []; go(byId(F.payStartId), false); if (PLAN_URL) verPlanElegido(); return; }
+    if (PAY) { history = []; go(byId(F.payStartId), false); if (PLAN_URL) verPlanElegido(); payFunnel("pago_abierto"); return; }
     var target = null;
     try { target = sessionStorage.getItem(F.storeKey + "_return"); } catch (e) {}
     if (!target || !byId(target)) { history = []; go(resolveFrom(0), false); return; }
@@ -952,6 +980,7 @@
     // El Payment Link de respaldo solo entra cuando n8n NO contesta: error de red, más de 6 s, o un 502/503/504
     // del proxy que tiene delante (n8n caído).
     function proceedToPayment(casoId) {
+      if (PAY && plan) payFunnel("pago_pulsado");
       fireLead(casoId);
       if (!F.checkoutEndpoint || !casoId || !plan) { payViaLink(casoId); return; }
       var settled = false;

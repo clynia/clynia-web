@@ -66,6 +66,9 @@ window.CLYNIA_FORM = {
   // activan cuando hay plan elegido, y al paso 'plans' solo se llega en modo pago.
   checkoutEndpoint: "https://n8n-ixwg.srv1722506.hstgr.cloud/webhook/crear-checkout",
   payStartId: "plans",
+  // Contador ANONIMO del embudo de pago (ver payFunnel en form-engine.js): sin caso ni datos personales.
+  payFunnelWebhook: "https://n8n-ixwg.srv1722506.hstgr.cloud/webhook/pago-embudo",
+  payFunnelProduct: "peso",
   // pago = Payment Link de Stripe (respaldo si crear-checkout falla). id = clave que 'Mapear plan a
   // price' (n8n · Crear Checkout Session) mapea a priceId: las de las tarjetas de abajo, sub_mensual
   // y sub_anual, y con Esencial pago_unico. No renombrar los id sin tocar ese nodo. (nombre/precio/desc son solo

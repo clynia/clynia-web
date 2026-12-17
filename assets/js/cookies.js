@@ -114,7 +114,7 @@
     + '.ck-reject{background:#fff;color:#2c2c2c;border:1.5px solid #d9d5ca}'
     + '.ck-reject:hover{border-color:#437066}'
     + '.ck-bar.ck-hide{opacity:0;transform:translateY(16px);transition:.24s}'
-    + '@media(max-width:560px){.ck-bar{padding:10px}.ck-card{gap:12px}.ck-actions{width:100%}.ck-btn{flex:1}}'
+    + '@media(max-width:560px){.ck-bar{padding:10px}.ck-card{gap:10px;padding:13px 14px;font-size:13px;line-height:1.45}.ck-actions{width:100%}.ck-btn{flex:1}}'
     + '@media(prefers-reduced-motion:reduce){.ck-bar,.ck-bar.ck-hide{animation:none;transition:none}}';
 
   function init() {
@@ -134,9 +134,19 @@
       + '</div>';
     bar.appendChild(card);
     document.body.appendChild(bar);
+    // Alto del aviso publicado en --ck-h (17 dic 2026). Los formularios lo usan para subir su pie fijo
+    // por encima del aviso: hasta hoy el aviso tapaba entero el boton "Continuar al pago" en movil y
+    // quien llegaba desde el correo del medico no veia por donde pagar. Vale 0 en cuanto se elige.
+    // El aviso no cambia: mismo texto y los dos botones al mismo nivel (criterio AEPD).
+    var docEl = document.documentElement, ro = null;
+    function medir() { try { docEl.style.setProperty("--ck-h", (bar.parentNode ? bar.offsetHeight : 0) + "px"); } catch (e) {} }
+    medir();
+    try { window.addEventListener("resize", medir); } catch (e) {}
+    try { if (window.ResizeObserver) { ro = new ResizeObserver(medir); ro.observe(bar); } } catch (e) {}
     function choose(v) {
       try { localStorage.setItem(KEY, v); localStorage.setItem(TSK, String(Date.now())); } catch (e) {}
       bar.classList.add("ck-hide");
+      try { if (ro) ro.disconnect(); window.removeEventListener("resize", medir); docEl.style.setProperty("--ck-h", "0px"); } catch (e) {}
       setTimeout(function () { if (bar.parentNode) bar.parentNode.removeChild(bar); }, 260);
       // Meta Pixel: solo enviamos eventos si el usuario acepta todo (RGPD/AEPD). El pixel arranca con consent revocado
       // y, desde el 5 oct 2026, el script de Meta (fbevents.js) ni siquiera se descarga hasta aceptar: lo carga
